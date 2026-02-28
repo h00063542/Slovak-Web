@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config --global user.name \"huangzhi\")",
+      "Bash(git config --global user.email \"huangzhi@users.noreply.github.com\")",
+      "Bash(git config --global user.name \"h00063542\")",
+      "Bash(git config --global user.email \"h00063542@gmail.com\")",
+      "Bash(git remote add origin git@github.com:h00063542/Slovak-Web.git)",
+      "Bash(git add .claude/settings.json)",
+      "Bash(git commit -m \"chore: add Claude settings\")"
+    ]
+  }
+}
