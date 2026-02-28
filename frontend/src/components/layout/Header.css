@@ -1,0 +1,79 @@
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+
+.logo-icon {
+  font-size: 20px;
+  color: #1890ff;
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #000;
+}
+
+.header-center {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.nav-menu {
+  border-bottom: none !important;
+  flex: none !important;
+}
+
+.nav-menu .ant-menu-item {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 导航按钮样式 */
+.nav-btn {
+  font-size: 14px;
+}
+
+.nav-btn.active {
+  color: #1890ff;
+  border-bottom: 2px solid #1890ff;
+  border-radius: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  min-width: 150px;
+  justify-content: flex-end;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.user-info:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.username {
+  font-size: 14px;
+}

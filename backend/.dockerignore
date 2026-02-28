@@ -1,0 +1,8 @@
+target/
+.mvn/
+mvnw
+mvw.cmd
+.DS_Store
+*.log
+*.jar
+!pom.xml

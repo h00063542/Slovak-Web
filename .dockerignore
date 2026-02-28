@@ -1,0 +1,12 @@
+# Backend .dockerignore
+backend/target/
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+backend/.DS_Store
+
+# Frontend .dockerignore
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.DS_Store

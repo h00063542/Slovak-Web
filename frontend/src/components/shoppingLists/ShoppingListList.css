@@ -1,0 +1,37 @@
+.shopping-list-list {
+  height: 100%;
+}
+
+.shopping-list-list .ant-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.shopping-list-list .ant-card-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.shopping-list-list-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  color: #999;
+}
+
+.shopping-list-item {
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.shopping-list-item:hover {
+  background-color: #f5f5f5;
+}
+
+.shopping-list-item .ant-list-item-meta-title {
+  margin-bottom: 4px;
+}

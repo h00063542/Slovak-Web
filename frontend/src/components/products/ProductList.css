@@ -1,0 +1,39 @@
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-list-filter {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.product-list-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.product-list-grid {
+  margin: 0;
+}
+
+.product-list-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.refresh-button {
+  cursor: pointer;
+  font-size: 16px;
+  color: #1890ff;
+  transition: color 0.3s;
+}
+
+.refresh-button:hover {
+  color: #40a9ff;
+}

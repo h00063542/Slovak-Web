@@ -1,0 +1,17 @@
+.page-container {
+  padding: 16px;
+  min-height: 100%;
+}
+
+/* 购物清单页面特殊处理 */
+.page-container:has(.shopping-list-detail),
+.page-container:has(.shopping-list-list) {
+  padding: 16px;
+  height: calc(100vh - 64px);
+}
+
+.page-container:has(.shopping-list-detail) .ant-card,
+.page-container:has(.shopping-list-list) .ant-card {
+  height: auto;
+  display: block;
+}

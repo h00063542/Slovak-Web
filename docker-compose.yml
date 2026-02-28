@@ -1,0 +1,52 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: spionsvet-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: spionsvet
+      MYSQL_USER: spionsvet
+      MYSQL_PASSWORD: ${DB_PASSWORD:-spionsvet_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - spionsvet-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: spionsvet-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/spionsvet?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: spionsvet
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-spionsvet_password}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    networks:
+      - spionsvet-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: spionsvet-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - spionsvet-network
+
+volumes:
+  mysql_data:
+
+networks:
+  spionsvet-network:
+    driver: bridge

@@ -1,0 +1,706 @@
+# OpenAPI 规格：SpionSvet.sk 产品爬取与采购清单系统 API
+
+**版本**: 1.0.0
+**功能分支**: `001-product-shopping`
+**日期**: 2025-02-03
+
+---
+
+## 基本信息
+
+```
+openapi: 3.0.0
+info:
+  title: SpionSvet 产品爬取与采购清单系统 API
+  version: 1.0.0
+  description: 斯洛伐克电商网站产品爬取与采购管理系统 RESTful API
+servers:
+  - url: http://localhost:8080
+    description: 开发环境
+  - url: https://api.spionsvet.internal
+    description: 生产环境
+```
+
+---
+
+## 路径标签
+
+```
+tags:
+  - name: 认证
+    description: 用户登录、登出、认证相关
+  - name: 产品
+    description: 产品浏览、搜索、刷新
+  - name: 购物清单
+    description: 购物清单的创建、编辑、删除
+  - name: 采购提交
+    description: 采购请求的提交和下载
+  - name: 管理员
+    description: 管理员功能（需 ADMIN 角色）
+```
+
+---
+
+## 认证相关
+
+### POST /api/auth/login
+**标签**: 认证
+
+用户登录系统。
+
+**请求体**:
+```json
+{
+  "username": "string",
+  "password": "string"
+}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "登录成功",
+  "data": {
+    "user": {
+      "id": 0,
+      "username": "string",
+      "role": "USER | ADMIN",
+      "lastLoginTime": "2025-02-03T12:00:00Z"
+    },
+    "token": "string"
+  }
+}
+```
+
+**响应 401**: 认证失败（用户名或密码错误）
+
+**响应 403**: 账号已锁定
+
+---
+
+### POST /api/auth/logout
+**标签**: 认证
+
+用户登出系统。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "登出成功"
+}
+```
+
+---
+
+### GET /api/auth/me
+**标签**: 认证
+
+获取当前登录用户信息。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "user": {
+      "id": 0,
+      "username": "string",
+      "role": "USER | ADMIN",
+      "lastLoginTime": "2025-02-03T12:00:00Z"
+    }
+  }
+}
+```
+
+---
+
+## 产品相关
+
+### GET /api/products
+**标签**: 产品
+
+获取产品列表，支持分页、筛选、搜索。
+
+**参数**:
+| 参数 | 类型 | 位置 | 说明 |
+|------|------|------|------|
+| page | Integer | query | 页码（默认 1） |
+| size | Integer | query | 每页数量（默认 20） |
+| category | String | query | 分类路径筛选（可选） |
+| search | String | query | 搜索关键词（可选，支持斯语或中文） |
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "获取成功",
+  "data": {
+    "products": [
+      {
+        "id": 0,
+        "nameSk": "Mini Wi-Fi špionážna kamera Z6",
+        "nameCn": "迷你 Wi-Fi 间谍摄像机 Z6",
+        "price": 129.00,
+        "categoryPath": [...],
+        "attributes": {...},
+        "productUrl": "https://www.spionsvet.sk/...",
+        "imageUrl": "https://www.spionsvet.sk/gallery/...",
+        "stockStatus": "in_stock"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "size": 20,
+      "total": 100
+    }
+  }
+}
+```
+
+---
+
+### GET /api/products/{id}
+**标签**: 产品
+
+获取产品详情。
+
+**路径参数**:
+- `id`: 产品 ID
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "product": {
+      "id": 0,
+      "nameSk": "Mini Wi-Fi špionážna kamera Z6",
+      "nameCn": "迷你 Wi-Fi 间谍摄像机 Z6",
+      "price": 129.00,
+      "categoryPath": [...],
+      "attributes": {...},
+      "productUrl": "https://www.spionsvet.sk/...",
+      "imageUrl": "https://www.spionsvet.sk/gallery/...",
+      "stockStatus": "in_stock"
+    }
+  }
+}
+```
+
+---
+
+### GET /api/products/categories
+**标签**: 产品
+
+获取所有产品分类列表。
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "categories": [
+      {
+        "path": "Špionážne kamery/Mini kamery",
+        "nameSk": "Mini kamery",
+        "nameCn": "迷你摄像机",
+        "productCount": 15
+      }
+    ]
+  }
+}
+```
+
+---
+
+### POST /api/products/refresh
+**标签**: 产品
+**权限**: ADMIN
+
+刷新产品数据（触发爬虫）。
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "刷新任务已启动",
+  "data": {
+    "taskId": "string"
+  }
+}
+```
+
+---
+
+## 购物清单相关
+
+### GET /api/shopping-lists
+**标签**: 购物清单
+
+获取当前用户的所有购物清单。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "shoppingLists": [
+      {
+        "id": 0,
+        "name": "二月采购",
+        "userId": 0,
+        "itemCount": 5,
+        "createdAt": "2025-02-03T12:00:00Z",
+        "updatedAt": "2025-02-03T14:30:00Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+### POST /api/shopping-lists
+**标签**: 购物清单
+
+创建新的购物清单。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**请求体**:
+```json
+{
+  "name": "string"
+}
+```
+
+**响应 201**:
+```json
+{
+  "code": 201,
+  "message": "创建成功",
+  "data": {
+    "shoppingList": {
+      "id": 0,
+      "name": "string",
+      "userId": 0,
+      "itemCount": 0,
+      "createdAt": "2025-02-03T12:00:00Z",
+      "updatedAt": "2025-02-03T12:00:00Z"
+    }
+  }
+}
+```
+
+---
+
+### GET /api/shopping-lists/{id}
+**标签**: 购物清单
+
+获取购物清单详情（包含所有项目）。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**路径参数**:
+- `id`: 购物清单 ID
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "shoppingList": {
+      "id": 0,
+      "name": "二月采购",
+      "items": [
+        {
+          "id": 0,
+          "productId": 1,
+          "selectedAttributes": "黑色/增强版",
+          "quantity": 2,
+          "notes": "需要额外电源适配器",
+          "product": {
+            "nameSk": "...",
+            "nameCn": "...",
+            "price": 129.00,
+            "productUrl": "...",
+            "imageUrl": "..."
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+### POST /api/shopping-lists/{id}/items
+**标签**: 购物清单
+
+添加产品到购物清单。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**路径参数**:
+- `id`: 购物清单 ID
+
+**请求体**:
+```json
+{
+  "productId": 1,
+  "selectedAttributes": "黑色/增强版",
+  "quantity": 2,
+  "notes": "需要额外电源适配器"
+}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "添加成功"
+}
+```
+
+---
+
+### PUT /api/shopping-lists/{id}/items/{itemId}
+**标签**: 购物清单
+
+更新清单项目。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**请求体**:
+```json
+{
+  "selectedAttributes": "白色/标准版",
+  "quantity": 1,
+  "notes": "备注已更新"
+}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "更新成功"
+}
+```
+
+---
+
+### DELETE /api/shopping-lists/{id}/items/{itemId}
+**标签**: 购物清单
+
+从购物清单中删除项目。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "删除成功"
+}
+```
+
+---
+
+## 采购提交相关
+
+### POST /api/submissions
+**标签**: 采购提交
+
+提交采购请求，生成 Excel/CSV 文档供下载。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**请求体**:
+```json
+{
+  "shoppingListId": 1,
+  "submissionName": "二月采购请求",
+  "format": "EXCEL"  // 或 "CSV"
+}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "提交成功",
+  "data": {
+    "submission": {
+      "referenceId": "PR-20250203-001",
+      "downloadUrl": "/api/submissions/PR-20250203-001/download"
+    }
+  }
+}
+```
+
+---
+
+### GET /api/submissions
+**标签**: 采购提交
+
+获取当前用户的提交记录列表。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "submissions": [...]
+  }
+}
+```
+
+---
+
+### GET /api/submissions/{id}/download
+**标签**: 采购提交
+
+下载采购文档（Excel 或 CSV）。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应**: 文件流
+
+---
+
+## 管理员功能
+
+### GET /api/admin/submissions
+**标签**: 管理员
+**权限**: ADMIN
+
+获取所有提交记录（管理员专用）。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**参数**:
+| 参数 | 类型 | 位置 | 说明 |
+|------|------|------|------|
+| page | Integer | query | 页码（默认 1） |
+| size | Integer | query | 每页数量（默认 20） |
+| startDate | String | query | 开始日期（可选，格式：YYYY-MM-DD） |
+| endDate | String | query | 结束日期（可选） |
+| referenceId | String | query | 参考号搜索（可选） |
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "submissions": [...]
+  }
+}
+```
+
+---
+
+### GET /api/admin/users
+**标签**: 管理员
+**权限**: ADMIN
+
+获取所有用户列表。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "data": {
+    "users": [
+      {
+        "id": 0,
+        "username": "string",
+        "role": "USER | ADMIN",
+        "status": "ACTIVE | LOCKED | DELETED",
+        "lastLoginTime": "2025-02-03T12:00:00Z",
+        "createdAt": "2025-02-01T12:00:00Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+### POST /api/admin/users
+**标签**: 管理员
+**权限**: ADMIN
+
+创建新用户。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**请求体**:
+```json
+{
+  "username": "newuser",
+  "password": "password123",
+  "role": "USER"
+}
+```
+
+**响应 201**:
+```json
+{
+  "code": 201,
+  "message": "用户创建成功",
+  "data": {
+    "user": {
+      "id": 0,
+      "username": "newuser",
+      "role": "USER",
+      "status": "ACTIVE",
+      "createdAt": "2025-02-03T12:00:00Z"
+    }
+  }
+}
+```
+
+---
+
+### PUT /api/admin/users/{id}
+**标签**: 管理员
+**权限**: ADMIN
+
+更新用户信息（密码、角色、状态）。
+
+**请求头**:
+```
+Authorization: Bearer {token}
+```
+
+**请求体**:
+```json
+{
+  "role": "ADMIN",
+  "status": "ACTIVE"
+}
+```
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "用户更新成功"
+}
+```
+
+---
+
+### DELETE /api/admin/users/{id}
+**标签**: 管理员
+**权限**: ADMIN
+
+删除用户（软删除）。
+
+**响应 200**:
+```json
+{
+  "code": 200,
+  "message": "用户删除成功"
+}
+```
+
+---
+
+## 错误响应
+
+### 400 Bad Request
+```json
+{
+  "code": 400,
+  "message": "请求参数错误"
+}
+```
+
+### 401 Unauthorized
+```json
+{
+  "code": 401,
+  "message": "未认证或认证失败"
+}
+```
+
+### 403 Forbidden
+```json
+{
+  "code": 403,
+  "message": "权限不足"
+}
+```
+
+### 404 Not Found
+```json
+{
+  "code": 404,
+  "message": "资源不存在"
+}
+```
+
+### 500 Internal Server Error
+```json
+{
+  "code": 500,
+  "message": "服务器内部错误"
+}
+```

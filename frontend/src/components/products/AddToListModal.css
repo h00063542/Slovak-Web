@@ -1,0 +1,9 @@
+.add-to-list-modal .shopping-list-item:hover {
+  border-color: #1890ff;
+  background: #f0f9ff;
+}
+
+.add-to-list-modal .shopping-list-item.selected {
+  border-color: #1890ff;
+  background: #e6f7ff;
+}
